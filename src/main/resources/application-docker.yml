@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: data-quality
+  profiles:
+    active: docker
+  server:
+    port: 8090
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:${POSTGRES_PORT:5432}/${POSTGRES_DB:dq}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:secret}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:data/migration
+
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 800MB
+
+storage:
+  s3:
+    endpoint: ${MINIO_ENDPOINT:http://minio:9000}   # container hostname
+    accessKey: ${MINIO_ROOT_USER:admin}
+    secretKey: ${MINIO_ROOT_PASSWORD:qwerty123}
+    bucket: ${MINIO_BUCKET:video-ingestion}
+    secure: false
+    region: us-east-1
+    presignExpirySeconds: 3600
+
+ai:
+  whisper:
+    apiBaseUrl: https://api.openai.com/v1/audio/transcriptions
+    apiKey: ${OPENAI_API_KEY:}
+  gpt:
+    apiBaseUrl: https://api.openai.com/v1/chat/completions
+    apiKey: ${OPENAI_API_KEY:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,8 +1,8 @@
 package com.example.data_quality.core.service;
 
-import com.example.data_quality.api.dto.FileValidationResultDto;
-import com.example.data_quality.api.dto.ValidationError;
-import com.example.data_quality.api.dto.ValidationReportDto;
+import com.example.data_quality.api.dto.txt.FileValidationResultDto;
+import com.example.data_quality.api.dto.txt.ValidationError;
+import com.example.data_quality.api.dto.txt.ValidationReportDto;
 import com.example.data_quality.core.FileType;
 import com.example.data_quality.core.validators.FileValidator;
 import com.example.data_quality.model.UploadJob;

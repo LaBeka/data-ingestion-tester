@@ -1,7 +1,7 @@
 package com.example.data_quality.core.validators;
 
-import com.example.data_quality.api.dto.FileValidationResultDto;
-import com.example.data_quality.api.dto.ValidationError;
+import com.example.data_quality.api.dto.txt.FileValidationResultDto;
+import com.example.data_quality.api.dto.txt.ValidationError;
 import com.example.data_quality.core.FileType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
