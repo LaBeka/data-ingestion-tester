@@ -1,6 +1,6 @@
-package com.example.data_quality.model;
+package com.example.data_quality.entity;
 
-import com.example.data_quality.api.dto.txt.ValidationError;
+import com.example.data_quality.dto.txt.ValidationError;
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import lombok.*;

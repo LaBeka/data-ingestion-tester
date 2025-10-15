@@ -1,7 +1,10 @@
-package com.example.data_quality.model;
+package com.example.data_quality.entity;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -35,7 +38,8 @@ public class VideoJob {
     private String languageDetected;
 
     @Column(name="transcript_json", columnDefinition = "jsonb")
-    private String transcriptJson; // optional
+    @JdbcTypeCode(SqlTypes.JSON)
+    private JsonNode transcriptJson; // optional
 
     @Column(name="transcript_text")
     @Lob private String transcriptText;

@@ -1,10 +1,11 @@
 package com.example.data_quality.api.controller;
 
 
-import com.example.data_quality.api.dto.video.VideoDownloadRequest;
-import com.example.data_quality.api.dto.video.VideoJobResponse;
+import com.example.data_quality.dto.video.VideoDownloadRequest;
+import com.example.data_quality.dto.video.VideoJobResponse;
 import com.example.data_quality.core.service.video.VideoPipelineService;
-import com.example.data_quality.model.VideoJob;
+import com.example.data_quality.entity.VideoJob;
+import com.example.data_quality.mapper.VideoJobResponseMapper;
 import com.example.data_quality.repo.VideoJobRepo;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.time.Instant;
 import java.util.UUID;
 
 @RestController
@@ -26,29 +26,16 @@ public class VideoController {
     /** Existing: upload MP4 to S3 */
     @PostMapping(value="/upload", consumes="multipart/form-data")
     public ResponseEntity<VideoJobResponse> upload(@RequestParam("file") MultipartFile file) throws Exception {
-        String objectKey = "videos/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
-        // store to S3
-        pipeline.getClass(); // no-op (just to show we still use pipeline)
-        // Direct put:
-        // storage.putStream(objectKey, file.getInputStream(), file.getSize());
-        // Create job -> PROCESSING -> async transcribe
-        VideoJob job = VideoJob.builder()
-                .source("UPLOAD").status("PROCESSING")
-                .fileName(file.getOriginalFilename())
-                .bucket("video-ingestion").objectKey(objectKey)
-                .createdAt(Instant.now()).updatedAt(Instant.now())
-                .build();
-        repo.save(job);
-        // process async
-        pipeline.transcribeAndSummarizeAsync(job.getId());
-        return ResponseEntity.ok(new VideoJobResponse(job.getId(), job.getStatus()));
+        VideoJob job = pipeline.createUploadJob(file);
+        return ResponseEntity.ok(VideoJobResponseMapper.from(job));
     }
 
     /** NEW: download from URL → S3 → async pipeline */
     @PostMapping("/download")
     public ResponseEntity<VideoJobResponse> download(@RequestBody @Valid VideoDownloadRequest req) {
         VideoJob job = pipeline.createDownloadJob(req.url(), req.fileNameHint());
-        return ResponseEntity.ok(new VideoJobResponse(job.getId(), job.getStatus()));
+        return ResponseEntity.ok(VideoJobResponseMapper.from(job));
+
     }
 
     /** Existing: return summary (SV + EN) when DONE */

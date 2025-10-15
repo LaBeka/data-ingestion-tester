@@ -22,8 +22,8 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 200MB
-      max-request-size: 800MB
+      max-file-size: 2000MB
+      max-request-size: 4000MB
 
 storage:
   s3:

@@ -1,4 +1,4 @@
-version: '3.9'
+#version: '3.9'
 
 services:
   postgres:
@@ -30,27 +30,29 @@ services:
       - minio_data:/storage
     restart: unless-stopped
 
-  data-quality:
-    build: .
-    container_name: dq-app
-    environment:
-      SPRING_PROFILES_ACTIVE: docker
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: dq
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: secret
-      MINIO_ENDPOINT: http://minio:9000
-      MINIO_ROOT_USER: admin
-      MINIO_ROOT_PASSWORD: qwerty123
-      MINIO_BUCKET: video-ingestion
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-    ports:
-      - "8090:8090"
-    depends_on:
-      - postgres
-      - minio
-    restart: unless-stopped
+#data-quality is for running the entire app in docker
+
+#  data-quality:
+#    build: .
+#    container_name: dq-app
+#    environment:
+#      SPRING_PROFILES_ACTIVE: docker
+#      POSTGRES_HOST: postgres
+#      POSTGRES_PORT: 5432
+#      POSTGRES_DB: dq
+#      POSTGRES_USER: postgres
+#      POSTGRES_PASSWORD: secret
+#      MINIO_ENDPOINT: http://minio:9000
+#      MINIO_ROOT_USER: admin
+#      MINIO_ROOT_PASSWORD: qwerty123
+#      MINIO_BUCKET: video-ingestion
+#      OPENAI_API_KEY: ${OPENAI_API_KEY}
+#    ports:
+#      - "8090:8090"
+#    depends_on:
+#      - postgres
+#      - minio
+#    restart: unless-stopped
 
 volumes:
   pgdata:

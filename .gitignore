@@ -5,6 +5,8 @@ mvnw*
 pom.xml
 !**/src/main/**/target/
 !**/src/test/**/target/
+personalAIInstructions*
+
 
 ### STS ###
 .apt_generated
@@ -21,6 +23,7 @@ pom.xml
 *.iml
 *.ipr
 out/
+.env
 
 *.log
 .DS_Store

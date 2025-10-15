@@ -1,6 +1,6 @@
 package com.example.data_quality.repo;
 
-import com.example.data_quality.model.ValidationResult;
+import com.example.data_quality.entity.ValidationResult;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

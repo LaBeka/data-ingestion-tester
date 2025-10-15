@@ -1,7 +1,7 @@
 package com.example.data_quality.core.validators;
 
-import com.example.data_quality.api.dto.txt.FileValidationResultDto;
-import com.example.data_quality.api.dto.txt.ValidationError;
+import com.example.data_quality.dto.txt.FileValidationResultDto;
+import com.example.data_quality.dto.txt.ValidationError;
 import com.example.data_quality.core.FileType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;

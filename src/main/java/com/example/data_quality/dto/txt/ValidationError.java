@@ -1,4 +1,4 @@
-package com.example.data_quality.api.dto.txt;
+package com.example.data_quality.dto.txt;
 
 public record ValidationError(
         String code,

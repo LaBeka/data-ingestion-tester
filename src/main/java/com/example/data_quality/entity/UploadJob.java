@@ -1,4 +1,4 @@
-package com.example.data_quality.model;
+package com.example.data_quality.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

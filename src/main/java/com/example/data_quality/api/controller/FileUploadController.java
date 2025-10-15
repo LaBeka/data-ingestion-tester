@@ -1,5 +1,5 @@
 package com.example.data_quality.api.controller;
-import com.example.data_quality.api.dto.txt.ValidationReportDto;
+import com.example.data_quality.dto.txt.ValidationReportDto;
 import com.example.data_quality.core.service.FileValidationService;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
