@@ -13,7 +13,8 @@ public class S3StorageService {
 
     private final MinioClient client;
 
-    @Value("${storage.s3.bucket}") private String bucket;
+    @Value("${storage.s3.bucket}")
+    private String bucket;
 
     /** Streams an InputStream to S3/MinIO (unknown length allowed with partSize). */
     public void putStream(String objectKey, InputStream in, long size) throws Exception {

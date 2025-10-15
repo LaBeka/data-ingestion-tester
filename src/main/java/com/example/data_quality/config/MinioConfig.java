@@ -36,13 +36,21 @@ public class MinioConfig {
                 .build();
     }
 
-    private final MinioClient client;
-
     @PostConstruct
     public void ensureBucket() throws Exception {
-        boolean exists = client.bucketExists(BucketExistsArgs.builder().bucket(bucket).build());
-        if (!exists) {
-            client.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
+
+        try{
+            MinioClient tempClient = minioClient();
+            boolean exists = tempClient.bucketExists(BucketExistsArgs.builder().bucket(bucket).build());
+            if (!exists) {
+                tempClient.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
+                System.out.printf("Created missing bucket '{%s}'", bucket);
+            } else {
+                System.out.printf("Bucket '{%s}' already exists", bucket);
+            }
+        } catch (Exception e){
+            System.out.printf("Error ensuring bucket {%s}: {%s}", bucket, e.getMessage());
+
         }
     }
 }
