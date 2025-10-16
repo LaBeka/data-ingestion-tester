@@ -5,7 +5,7 @@ mvnw*
 pom.xml
 !**/src/main/**/target/
 !**/src/test/**/target/
-personalAIInstructions*
+AIQueryInstructions/*
 
 
 ### STS ###
