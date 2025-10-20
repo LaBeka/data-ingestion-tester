@@ -3,9 +3,14 @@ package com.example.data_quality.core.service.video;
 import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import lombok.RequiredArgsConstructor;
+import okhttp3.*;
+import okio.BufferedSink;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.io.InputStream;
 
 @Service
@@ -30,17 +35,52 @@ public class WhisperTranscriptionService implements TranscriptionService {
             //    - response contains transcript text + language
             // NOTE: Implement with OkHttp or WebClient. Below, a placeholder:
             String transcriptText = SpeechToTextApi.callWhisper(whisperUrl, apiKey, in, "audio/mp4");
-            String transcriptJson = null;  // optional segments JSON
+//            String transcriptJson = null;  // optional segments JSON
             String lang = "sv";            // infer from provider result if available
-            return new Result(transcriptText, transcriptJson, lang);
+            return new Result(transcriptText, null, lang);
         }
     }
 
-    // Dummy static nested class — replace with real HTTP client
+    // no need of injection of OkHttp in pom.xml, because That means MinIO SDK is pulling in OkHttp transitively.
     static class SpeechToTextApi {
-        static String callWhisper(String url, String key, InputStream body, String contentType) {
+        static String callWhisper(String url, String apiKey, InputStream input, String contentType) throws IOException {
             // TODO: real HTTP call; return transcript
-            return "…transcribed text here…";
+            OkHttpClient client = new OkHttpClient();
+
+            RequestBody fileBody = new RequestBody() {
+                @Nullable
+                @Override
+                public MediaType contentType() {
+                    return MediaType.parse(contentType);
+                }
+
+                @Override
+                public void writeTo(@NotNull BufferedSink bufferedSink) throws IOException {
+                    input.transferTo(bufferedSink.outputStream());
+                }
+            };
+            MultipartBody requestBody = new MultipartBody.Builder()
+                    .setType(MultipartBody.FORM)
+                    .addFormDataPart("file", "audio.mp4", fileBody)
+                    .addFormDataPart("model", "whisper-1")
+                    .build();
+            Request request = new Request.Builder()
+                    .url(url)
+                    .addHeader("Authorization", "Bearer" + apiKey)
+                    .post(requestBody)
+                    .build();
+
+            try (Response response = client.newCall(request).execute()){
+                if(!response.isSuccessful()){
+                    throw new IOException("Whisper API failed: " + response.code() + " " + response.message() + "\n" + response.body().string());
+                }
+
+                String json = response.body().string();
+                var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                var node = mapper.readTree(json);
+                return node.get("text").asText();
+            }
+
         }
     }
 }

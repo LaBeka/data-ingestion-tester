@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -72,14 +74,30 @@ public class GptSummarizationService implements SummarizationService{
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
 
-        ResponseEntity<Map> response = restTemplate.postForEntity(gptUrl, entity, Map.class);
-
-        var choices = (java.util.List<Map<String, Object>>) response.getBody().get("choices");
-        if (choices == null || choices.isEmpty()) {
-            throw new RuntimeException("No choices returned from GPT API");
+        int retries = 3;
+        while (retries-- > 0) {
+            try {
+                ResponseEntity<Map> response = restTemplate.postForEntity(gptUrl, entity, Map.class);
+                var choices = (List<Map<String, Object>>) response.getBody().get("choices");
+                Map<String, Object> msg = (Map<String, Object>) choices.get(0).get("message");
+                return (String) msg.get("content");
+            } catch (HttpClientErrorException.TooManyRequests e) {
+                System.err.println("⚠️ Rate limit hit. Retrying in 5s...");
+                Thread.sleep(5000);
+            } catch (RuntimeException e){
+                throw new RuntimeException("Failed after 3 retries" + "No choices returned from GPT API");
+            }
         }
+        return null;
 
-        Map<String, Object> msg = (Map<String, Object>) choices.get(0).get("message");
-        return (String) msg.get("content");
+//        ResponseEntity<Map> response = restTemplate.postForEntity(gptUrl, entity, Map.class);
+//
+//        var choices = (java.util.List<Map<String, Object>>) response.getBody().get("choices");
+//        if (choices == null || choices.isEmpty()) {
+//            throw new RuntimeException("No choices returned from GPT API");
+//        }
+//
+//        Map<String, Object> msg = (Map<String, Object>) choices.get(0).get("message");
+//        return (String) msg.get("content");
     }
 }
