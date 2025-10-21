@@ -1,0 +1,44 @@
+HELP.md
+target/
+.mvn/
+mvnw*
+pom.xml
+!**/src/main/**/target/
+!**/src/test/**/target/
+AIQueryInstructions/*
+videoFile/*
+
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+.env
+
+*.log
+.DS_Store
+Thumbs.db
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
